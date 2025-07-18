@@ -168,3 +168,153 @@ var loginPattern = Rejigs.Create()
                          .Text(":")
                          .Use(passwordFragment);
 ```
+
+## Validation
+
+Rejigs provides built-in validation methods that throw exceptions on validation failure, making them ideal for scenarios where you need strict validation with immediate feedback.
+
+### Validation Methods
+| Method | Description | Returns | Exception |
+|--------|-------------|---------|-----------|
+| `Validate(string input, string? errorMessage = null)` | Validates input against the pattern and throws exception if validation fails | `bool` (always true on success) | `RejigsValidationException` |
+
+### Basic Validation Usage
+```csharp
+var emailValidator = Rejigs.Create().Email();
+
+try 
+{
+    emailValidator.Validate("user@example.com"); // Returns true
+    Console.WriteLine("Email is valid!");
+}
+catch (RejigsValidationException ex)
+{
+    Console.WriteLine($"Validation failed: {ex.Message}");
+}
+```
+
+### Using Custom Error Messages
+```csharp
+var phoneValidator = Rejigs.Create().PhoneNumber();
+
+try 
+{
+    phoneValidator.Validate("invalid-phone", "Please enter a valid US phone number");
+}
+catch (RejigsValidationException ex)
+{
+    Console.WriteLine(ex.Message); // "Please enter a valid US phone number"
+}
+```
+
+### Form Validation Example
+```csharp
+var passwordValidator = Rejigs.Create().StrongPassword();
+
+string userPassword = GetUserInput();
+try 
+{
+    passwordValidator.Validate(userPassword, 
+        "Password must be at least 8 characters with uppercase, lowercase, digit, and special character");
+    // Password is valid, proceed with registration
+    ProcessValidPassword(userPassword);
+}
+catch (RejigsValidationException ex)
+{
+    // Show validation error to user
+    DisplayError(ex.Message);
+}
+```
+
+### Validation vs IsMatch()
+For scenarios where you prefer handling validation results without exceptions, use the standard `Build().IsMatch()` pattern:
+
+```csharp
+// Exception-based validation (recommended for user input)
+try 
+{
+    validator.Validate(input);
+    // Handle valid input
+}
+catch (RejigsValidationException)
+{
+    // Handle invalid input
+}
+
+// Non-exception validation (recommended for flow control)
+var regex = Rejigs.Create().Email().Build();
+if (regex.IsMatch(input))
+{
+    // Handle valid input
+}
+else
+{
+    // Handle invalid input
+}
+```
+
+### Performance Considerations
+The `Validate()` method creates a new Regex instance each time it's called. For high-frequency validation scenarios, consider:
+
+```csharp
+// For better performance with repeated validation
+var compiledValidator = Rejigs.Create().Email().Compiled();
+// Use compiledValidator.Validate() multiple times
+
+// Or cache the built regex for non-exception validation
+var cachedRegex = Rejigs.Create().Email().Compiled().Build();
+// Use cachedRegex.IsMatch() multiple times
+```
+
+## 🔧 Performance & Options
+
+### Case-Insensitive Matching
+Use `IgnoreCase()` for case-insensitive matching:
+
+```csharp
+var regex = Rejigs.Create()
+                  .Text("hello")
+                  .IgnoreCase()
+                  .Build();
+
+Console.WriteLine(regex.IsMatch("HELLO")); // True
+Console.WriteLine(regex.IsMatch("Hello")); // True
+```
+
+### Performance Optimization
+Use `Compiled()` for better performance when the regex will be used many times:
+
+```csharp
+var regex = Rejigs.Create()
+                  .AtStart()
+                  .OneOrMore(r => r.AnyDigit())
+                  .Compiled()
+                  .IgnoreCase()  // Can combine multiple options
+                  .Build();
+```
+
+### Recommended Usage Patterns
+
+**For simple, one-time use:**
+```csharp
+var regex = Rejigs.Create().Text("pattern").Build();
+```
+
+**For case-insensitive matching:**
+```csharp
+var regex = Rejigs.Create().Text("pattern").IgnoreCase().Build();
+```
+
+**For high-performance scenarios (repeated use):**
+```csharp
+var regex = Rejigs.Create().Pattern().Compiled().Build();
+```
+
+**For maximum flexibility:**
+```csharp
+var regex = Rejigs.Create()
+                  .Pattern()
+                  .IgnoreCase()
+                  .Compiled()
+                  .Build();
+```

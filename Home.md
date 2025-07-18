@@ -2,7 +2,7 @@ Rejigs is a fluent, intuitive builder for regular expressions in C#
 
 Rejigs makes creating complex regular expressions simple and readable by providing a fluent API that builds patterns step by step. No more cryptic regex syntax - write patterns that are easy to understand and maintain!
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Installation
 

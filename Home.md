@@ -266,7 +266,7 @@ var cachedRegex = Rejigs.Create().Email().Compiled().Build();
 // Use cachedRegex.IsMatch() multiple times
 ```
 
-## 🔧 Performance & Options
+## Performance & Options
 
 ### Case-Insensitive Matching
 Use `IgnoreCase()` for case-insensitive matching:
